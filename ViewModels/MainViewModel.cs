@@ -318,15 +318,17 @@ namespace BlockBlastSolver.ViewModels
             foreach (var cell in Cells)
                 board.Grid[cell.Row, cell.Col] = cell.IsOccupied ? 1 : 0;
 
-            // Place all 3 blocks
+            // Place blocks one by one and clear lines immediately
+            int linesCleared = 0;
             foreach (var p in _lastResult.Placements)
             {
                 var block = _lastBlocks[p.BlockIndex];
                 board.Place(block, p.Row, p.Col);
+                var clearResult = board.ClearFullLines();
+                linesCleared += clearResult.LinesCleared;
             }
 
-            // Clear full lines and score
-            int linesCleared = board.ClearFullLines().LinesCleared;
+            // Calculate score
             int moveScore = linesCleared * 100;
             TotalScore += moveScore;
 
